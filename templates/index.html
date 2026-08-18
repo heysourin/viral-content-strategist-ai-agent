@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrendPulse 2.0 — Intelligent Viral Content Idea Finder Agent</title>
+    <meta name="description" content="AI Agent that dynamically finds subreddits, viral tweets, and blogs for any niche to generate viral content ideas, hooks, and full scripts.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="dark-theme">
+    <!-- Animated background ambient lights -->
+    <div class="ambient-glow glow-1"></div>
+    <div class="ambient-glow glow-2"></div>
+    <div class="ambient-glow glow-3"></div>
+
+    <div class="app-wrapper">
+        <!-- Top Navigation -->
+        <header class="navbar glass-panel">
+            <div class="brand">
+                <div class="brand-icon">
+                    <span class="pulse-ring"></span>
+                    ⚡
+                </div>
+                <div class="brand-info">
+                    <h1>TrendPulse <span class="badge-version">2.0 AI</span></h1>
+                    <p class="subtitle">Multi-Platform Viral Intelligence Agent</p>
+                </div>
+            </div>
+
+            <div class="nav-actions">
+                <div class="agent-badge idle" id="agent-status-badge">
+                    <span class="status-dot"></span>
+                    <span id="agent-status-text">Agent Idle</span>
+                </div>
+                <button class="btn btn-secondary btn-sm" id="btn-open-settings" title="Configure API Keys & Preferences">
+                    ⚙️ Settings
+                </button>
+                <div class="dropdown-container" id="export-dropdown-container">
+                    <button class="btn btn-secondary btn-sm" id="btn-export-menu" disabled>
+                        📥 Export Playbook ▾
+                    </button>
+                    <div class="dropdown-menu glass-panel" id="export-menu">
+                        <a href="#" class="dropdown-item" id="export-markdown">📄 Markdown (.md)</a>
+                        <a href="#" class="dropdown-item" id="export-csv">📊 Spreadsheet (.csv)</a>
+                        <a href="#" class="dropdown-item" id="export-json">🧩 JSON Data (.json)</a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Search & Command Hero -->
+        <section class="hero-section">
+            <div class="hero-header">
+                <h2 class="hero-title">
+                    Enter Your Creator Niche. <br>
+                    <span class="text-gradient">The AI Agent Finds Viral Ideas from Reddit, X & Blogs.</span>
+                </h2>
+                <p class="hero-desc">
+                    Whether you create content for <strong>Skincare, Fashion, Workout, Fatloss, Tech, Business, Travel, or Cooking</strong> — our autonomous agent dynamically uncovers the top subreddits, trending creators, and viral discussions in your niche to generate viral hooks and ready-to-film scripts.
+                </p>
+            </div>
+
+            <!-- Niche Search Input Box -->
+            <div class="search-box-card glass-panel">
+                <form id="scan-form" class="scan-form">
+                    <div class="input-group">
+                        <span class="input-icon">🎯</span>
+                        <input 
+                            type="text" 
+                            id="niche-input" 
+                            placeholder="Enter any niche: e.g. Skincare, Fashion, Workout, Fatloss, Business, Tech..." 
+                            required 
+                            autocomplete="off"
+                            value="Skincare"
+                        >
+                        <button type="submit" class="btn btn-primary btn-glow" id="btn-start-scan">
+                            <span class="btn-text">Launch Agent Radar</span>
+                            <span class="btn-loader"></span>
+                        </button>
+                    </div>
+
+                    <!-- Preset Niche Chips -->
+                    <div class="preset-chips-wrapper">
+                        <span class="preset-label">✨ Popular Creator Niches:</span>
+                        <div class="preset-chips" id="preset-chips">
+                            {% for preset in presets %}
+                            <button type="button" class="chip" data-niche="{{ preset.value }}">{{ preset.label }}</button>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Live Agent Radar & Mission Control (SSE Stream) -->
+        <section class="radar-section glass-panel" id="radar-section" style="display: none;">
+            <div class="radar-header">
+                <div class="radar-title-group">
+                    <div class="radar-animation">
+                        <div class="radar-sweep"></div>
+                        <div class="radar-blip blip-1"></div>
+                        <div class="radar-blip blip-2"></div>
+                        <div class="radar-blip blip-3"></div>
+                    </div>
+                    <div>
+                        <h3 class="radar-title">Autonomous Agent Radar</h3>
+                        <p class="radar-sub" id="radar-subtext">Executing dynamic multi-platform reconnaissance...</p>
+                    </div>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-bar" id="agent-progress-bar" style="width: 5%;"></div>
+                    <span class="progress-label" id="agent-progress-pct">5%</span>
+                </div>
+            </div>
+
+            <!-- Live Streaming Console & Discovery Grid -->
+            <div class="radar-body">
+                <div class="agent-terminal glass-panel-inner">
+                    <div class="terminal-header">
+                        <span>⚡ LIVE AGENT THOUGHT STREAM</span>
+                        <span class="terminal-time" id="terminal-clock">--:--:--</span>
+                    </div>
+                    <div class="terminal-logs" id="terminal-logs">
+                        <!-- Streamed messages will appear here -->
+                        <div class="log-entry log-info"><span class="log-tag">[INIT]</span> Initializing TrendPulse 2.0 autonomous agent environment...</div>
+                    </div>
+                </div>
+
+                <!-- Discovered Intelligence Targets -->
+                <div class="discovery-card glass-panel-inner" id="discovery-panel">
+                    <div class="discovery-title">🎯 Dynamically Discovered Targets:</div>
+                    <div class="target-section">
+                        <div class="target-label">📱 Target Subreddits:</div>
+                        <div class="target-tags" id="discovered-subreddits">
+                            <span class="target-pill placeholder">Resolving communities...</span>
+                        </div>
+                    </div>
+                    <div class="target-section">
+                        <div class="target-label">🐦 X (Twitter) Queries & Creators:</div>
+                        <div class="target-tags" id="discovered-x">
+                            <span class="target-pill placeholder">Resolving hashtags & handles...</span>
+                        </div>
+                    </div>
+                    <div class="target-section">
+                        <div class="target-label">📰 Target Publications:</div>
+                        <div class="target-tags" id="discovered-blogs">
+                            <span class="target-pill placeholder">Resolving RSS & news feeds...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stats Overview Bar -->
+        <section class="stats-grid" id="stats-section" style="display: none;">
+            <div class="stat-card glass-panel">
+                <div class="stat-icon">📊</div>
+                <div class="stat-content">
+                    <span class="stat-value" id="stat-total-scanned">0</span>
+                    <span class="stat-label">Discussions Scanned</span>
+                </div>
+            </div>
+            <div class="stat-card glass-panel">
+                <div class="stat-icon">💬</div>
+                <div class="stat-content">
+                    <span class="stat-value" id="stat-reddit-count">0</span>
+                    <span class="stat-label">Reddit Posts</span>
+                </div>
+            </div>
+            <div class="stat-card glass-panel">
+                <div class="stat-icon">🐦</div>
+                <div class="stat-content">
+                    <span class="stat-value" id="stat-x-count">0</span>
+                    <span class="stat-label">Viral X Tweets</span>
+                </div>
+            </div>
+            <div class="stat-card glass-panel">
+                <div class="stat-icon">📰</div>
+                <div class="stat-content">
+                    <span class="stat-value" id="stat-blog-count">0</span>
+                    <span class="stat-label">Articles & News</span>
+                </div>
+            </div>
+            <div class="stat-card glass-panel">
+                <div class="stat-icon">🔥</div>
+                <div class="stat-content">
+                    <span class="stat-value text-accent" id="stat-virality-peak">98.5</span>
+                    <span class="stat-label">Peak Virality Score</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Results Container -->
+        <main class="results-container" id="results-container" style="display: none;">
+            <!-- Tabs Navigation -->
+            <div class="tabs-header glass-panel">
+                <button class="tab-btn active" data-tab="tab-ideas">
+                    💡 AI Content Studio <span class="tab-badge" id="ideas-badge">6</span>
+                </button>
+                <button class="tab-btn" data-tab="tab-trends">
+                    🔥 Scraped Trend Radar <span class="tab-badge" id="trends-badge">0</span>
+                </button>
+                <button class="tab-btn" data-tab="tab-hooks">
+                    🎯 Viral Hook Matrix
+                </button>
+            </div>
+
+            <!-- Tab 1: AI Content Studio -->
+            <section class="tab-pane active" id="tab-ideas">
+                <div class="ideas-grid" id="ideas-grid">
+                    <!-- Dynamic Idea Cards will be rendered here -->
+                </div>
+            </section>
+
+            <!-- Tab 2: Raw Scraped Trends -->
+            <section class="tab-pane" id="tab-trends">
+                <div class="trends-filter-bar glass-panel">
+                    <div class="filter-group">
+                        <span class="filter-label">Filter Source:</span>
+                        <button class="filter-btn active" data-source="all">All Sources</button>
+                        <button class="filter-btn" data-source="reddit">Reddit</button>
+                        <button class="filter-btn" data-source="x">Twitter / X</button>
+                        <button class="filter-btn" data-source="blog">Blogs & News</button>
+                    </div>
+                    <div class="sort-group">
+                        <span class="filter-label">Sort:</span>
+                        <select id="sort-trends-select" class="custom-select">
+                            <option value="score_desc">Highest Virality Score</option>
+                            <option value="hook_desc">Best Hook Strength</option>
+                            <option value="controversy_desc">Highest Debate Factor</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="trends-table-card glass-panel">
+                    <div class="trends-list" id="trends-list">
+                        <!-- Scraped raw trend items rendered here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab 3: Viral Hook Matrix -->
+            <section class="tab-pane" id="tab-hooks">
+                <div class="hooks-matrix-card glass-panel">
+                    <div class="matrix-header">
+                        <h3>⚡ High-Converting Viral Hook Library</h3>
+                        <p>5 Psychological Hook Angles generated for your niche. Click any hook to copy instantly.</p>
+                    </div>
+                    <div class="hooks-grid" id="hooks-matrix-grid">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Script / Teleprompter Modal -->
+    <div class="modal-backdrop" id="script-modal" style="display: none;">
+        <div class="modal-content glass-panel">
+            <div class="modal-header">
+                <div class="modal-title-group">
+                    <span class="modal-icon">🎙️</span>
+                    <div>
+                        <h3 class="modal-title" id="modal-script-title">Voiceover Teleprompter Script</h3>
+                        <p class="modal-subtitle" id="modal-script-subtitle">Ready-to-record short video script with stage directions</p>
+                    </div>
+                </div>
+                <button class="btn-close" id="btn-close-modal">✕</button>
+            </div>
+
+            <!-- Teleprompter Controls -->
+            <div class="teleprompter-controls glass-panel-inner">
+                <div class="ctrl-group">
+                    <button class="btn btn-secondary btn-sm" id="btn-prompter-toggle">▶ Start Prompter</button>
+                    <button class="btn btn-secondary btn-sm" id="btn-prompter-reset">↺ Reset</button>
+                </div>
+                <div class="ctrl-group">
+                    <label class="ctrl-label">Speed: <span id="prompter-speed-val">1.0x</span></label>
+                    <input type="range" id="prompter-speed" min="0.5" max="3.0" step="0.25" value="1.0">
+                </div>
+                <div class="ctrl-group">
+                    <label class="ctrl-label">Font Size: <span id="prompter-font-val">18px</span></label>
+                    <input type="range" id="prompter-font" min="14" max="32" step="2" value="18">
+                </div>
+                <button class="btn btn-primary btn-sm" id="btn-copy-modal-script">📋 Copy Script</button>
+            </div>
+
+            <div class="modal-body" id="modal-script-body">
+                <pre class="teleprompter-text" id="teleprompter-view"></pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal-backdrop" id="settings-modal" style="display: none;">
+        <div class="modal-content glass-panel modal-sm">
+            <div class="modal-header">
+                <div class="modal-title-group">
+                    <span class="modal-icon">⚙️</span>
+                    <div>
+                        <h3 class="modal-title">Agent Settings</h3>
+                        <p class="modal-subtitle">Configure AI API Keys & Preferences</p>
+                    </div>
+                </div>
+                <button class="btn-close" id="btn-close-settings">✕</button>
+            </div>
+
+            <div class="modal-body settings-form">
+                <div class="form-group">
+                    <label for="settings-api-key">Gemini API Key (Optional)</label>
+                    <input type="password" id="settings-api-key" placeholder="AIzaSy... (Leave blank to use default)">
+                    <small class="form-hint">Used for custom high-reasoning Gemini models. If omitted, built-in intelligent engine handles synthesis smoothly.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="settings-audience">Target Audience Override</label>
+                    <input type="text" id="settings-audience" placeholder="e.g. Founders, Busy Students, High-income earners">
+                    <small class="form-hint">Refines the tone and hook framing to target specific demographics.</small>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-primary btn-glow" id="btn-save-settings">Save Preferences</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast glass-panel" id="toast">
+        <span class="toast-icon">✓</span>
+        <span class="toast-msg" id="toast-msg">Copied to clipboard!</span>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
